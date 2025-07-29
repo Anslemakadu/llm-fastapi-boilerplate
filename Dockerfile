@@ -5,8 +5,9 @@ FROM python:3.10-slim
 ENV PYTHONDONTWRITEBYTECODE=1
 ENV PYTHONUNBUFFERED=1
 
-# TRANSFORMERS_CACHE
+# Set cache to /tmp (writable in HF Spaces)
 ENV TRANSFORMERS_CACHE=/tmp/hf_cache
+ENV HF_HOME=/tmp/hf_home
 
 # Set working directory
 WORKDIR /code
@@ -22,4 +23,4 @@ COPY . .
 EXPOSE 7860
 
 # Command to run your app (change if your file isn’t app.py)
-CMD ["gunicorn", "-w", "1", "-b", "0.0.0.0:7860", "app:app"]
+CMD ["uvicorn", "app:app", "--host", "0.0.0.0", "--port", "7860"]

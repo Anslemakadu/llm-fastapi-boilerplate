@@ -5,3 +5,4 @@ sentence-transformers
 scikit-learn
 gunicorn
 fastapi
+uvicorn[standard]
