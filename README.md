@@ -2,7 +2,7 @@
 title: ElevatrAI LLM Server
 emoji: 🧠
 colorFrom: indigo
-colorTo: violet
+colorTo: purple
 sdk: docker
 app_file: app.py
 pinned: false
