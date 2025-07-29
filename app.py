@@ -2,6 +2,12 @@ from fastapi import FastAPI, Request
 from pydantic import BaseModel
 from transformers import pipeline
 
+import os
+
+# Force HF Transformers to use a writable cache directory
+os.environ["TRANSFORMERS_CACHE"] = "/tmp/hf_cache"
+os.environ["HF_HOME"] = "/tmp/hf_home"
+
 app = FastAPI()
 
 # Load the LLM once at startup
