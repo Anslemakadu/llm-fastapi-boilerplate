@@ -1,4 +1,6 @@
+flask
 transformers
 torch
-fastapi
-uvicorn
+sentence-transformers
+scikit-learn
+gunicorn
