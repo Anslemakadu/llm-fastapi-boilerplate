@@ -22,8 +22,11 @@ RUN pip install --no-cache-dir -r requirements.txt
 # Copy entire app into container
 COPY . .
 
+# Force model download at build time
+RUN python -c "from transformers import pipeline; pipeline('text-generation', model='gpt2')"
+
 # Expose port 7860
 EXPOSE 7860
 
 # Start FastAPI app
-CMD ["uvicorn", "app:app", "--host", "0.0.0.0", "--port", "7860"]
+CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "7860"]
