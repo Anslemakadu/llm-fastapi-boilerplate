@@ -4,17 +4,23 @@ from transformers import pipeline
 
 import os
 
+root_path = os.getenv("HF_SPACE_ROOT_PATH", "")
+
 # Force HF Transformers to use a writable cache directory
 os.environ["TRANSFORMERS_CACHE"] = "/tmp/hf_cache"
 os.environ["HF_HOME"] = "/tmp/hf_home"
 
-app = FastAPI()
+app = FastAPI(root_path=root_path)
 
 # Load the LLM once at startup
 generator = pipeline("text-generation", model="gpt2")
 
 class PromptRequest(BaseModel):
     input: str
+
+@app.get("/")
+def read_root():
+    return {"status": "✅ API is live. POST to /generate"}
 
 @app.post("/generate")
 def generate_text(prompt: PromptRequest):
