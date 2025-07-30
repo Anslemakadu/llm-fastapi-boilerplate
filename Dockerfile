@@ -5,6 +5,9 @@ FROM python:3.10-slim
 ENV PYTHONDONTWRITEBYTECODE=1
 ENV PYTHONUNBUFFERED=1
 
+# Hugging Face Spaces FastAPI runtime label
+LABEL huggingface_hub.type="fastapi"
+
 # Set cache to /tmp (writable in HF Spaces)
 ENV TRANSFORMERS_CACHE=/tmp/hf_cache
 ENV HF_HOME=/tmp/hf_home
@@ -19,8 +22,8 @@ RUN pip install --no-cache-dir -r requirements.txt
 # Copy entire app into container
 COPY . .
 
-# Expose port 7860 for the web server
+# Expose port 7860
 EXPOSE 7860
 
-# Command to run your app (change if your file isn’t app.py)
+# Start FastAPI app
 CMD ["uvicorn", "app:app", "--host", "0.0.0.0", "--port", "7860"]
