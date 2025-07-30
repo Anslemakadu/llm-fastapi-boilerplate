@@ -2,7 +2,7 @@
 FROM python:3.10-slim
 
 # Set environment vars
-ENV PYTHONDONTWRITEBYTECODE=1
+ENV PYTHONDONTWRITEBYTECODE=1  
 ENV PYTHONUNBUFFERED=1
 
 # Hugging Face Spaces FastAPI runtime label

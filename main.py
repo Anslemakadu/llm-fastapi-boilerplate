@@ -1,6 +1,7 @@
 from fastapi import FastAPI, Request
 from pydantic import BaseModel
 from transformers import pipeline
+from fastapi.responses import RedirectResponse
 
 import os
 
@@ -20,7 +21,7 @@ class PromptRequest(BaseModel):
 
 @app.get("/")
 def read_root():
-    return {"status": "✅ API is live. POST to /generate"}
+    return RedirectResponse(url="/docs")
 
 @app.post("/generate")
 def generate_text(prompt: PromptRequest):
