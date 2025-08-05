@@ -29,4 +29,4 @@ RUN python -c "from transformers import pipeline; pipeline('text-generation', mo
 EXPOSE 7860
 
 # Start FastAPI app with proper host and port binding
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "7860", "--proxy-headers"]
+CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "7860", "--proxy-headers"]
