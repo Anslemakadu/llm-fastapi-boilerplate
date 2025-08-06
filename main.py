@@ -12,8 +12,8 @@ logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
 # Model configuration
-REPO_ID = "spaces/anslem19/elevatrai2.0"  # HF Space repository ID
-MODEL_FILE = "phi-2.Q4_K_M.gguf"
+REPO_ID = "TheBloke/Mistral-7B-Instruct-v0.1-GGUF"  # HF Space repository ID
+MODEL_FILE = "mistral-7b-instruct-v0.1.Q4_K_M.gguf"
 LOCAL_MODEL_DIR = "models"
 
 # Ensure model directory exists
