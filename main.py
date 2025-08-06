@@ -1,9 +1,9 @@
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
-from llama_cpp import Llama
 from fastapi.responses import RedirectResponse
-from huggingface_hub import hf_hub_download
+from transformers import AutoModelForCausalLM, AutoTokenizer, pipeline
+import torch
 import os
 import logging
 
@@ -12,27 +12,29 @@ logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
 # Model configuration
-REPO_ID = "TheBloke/Mistral-7B-Instruct-v0.1-GGUF"
-MODEL_FILE = "mistral-7b-instruct-v0.1.Q4_K_M.gguf"
-LOCAL_MODEL_DIR = "/tmp/models"
+MODEL_ID = "microsoft/phi-3-mini-4k-instruct"
 
-# Ensure model directory exists and set cache directory
-os.makedirs(LOCAL_MODEL_DIR, exist_ok=True)
-os.environ["HF_HUB_CACHE"] = "/tmp/hf_cache"
+# Set cache directories
+os.environ["TRANSFORMERS_CACHE"] = "/tmp/hf_cache"
+os.environ["HF_HOME"] = "/tmp/hf_home"
 
-# Download model from HuggingFace Hub
+# Load model and tokenizer
 try:
-    logger.info(f"Downloading model from HuggingFace Hub: {REPO_ID}/{MODEL_FILE}")
-    MODEL_PATH = hf_hub_download(
-        repo_id=REPO_ID,
-        filename=MODEL_FILE,
-        local_dir=LOCAL_MODEL_DIR,
-        local_dir_use_symlinks=False
+    logger.info(f"Loading model and tokenizer from {MODEL_ID}")
+    tokenizer = AutoTokenizer.from_pretrained(MODEL_ID)
+    model = AutoModelForCausalLM.from_pretrained(
+        MODEL_ID,
+        torch_dtype=torch.float32,
+        low_cpu_mem_usage=True
     )
-    logger.info(f"Model downloaded successfully to {MODEL_PATH}")
+    chat = pipeline("text-generation", model=model, tokenizer=tokenizer)
+    logger.info("Model and tokenizer loaded successfully")
 except Exception as e:
-    logger.error(f"Failed to download model: {e}")
+    logger.error(f"Failed to load model: {e}")
     raise
+
+# Initialize chat history
+chat_history = []
 
 # Get the HF space path
 root_path = os.getenv("HF_SPACE_ROOT_PATH", "")
@@ -58,24 +60,33 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Load the LLM once at startup
-try:
-    llm = Llama(
-        model_path=MODEL_PATH,
-        n_ctx=2048,        # Context window size
-        n_threads=4,       # Number of CPU threads to use
-        n_gpu_layers=0     # Number of layers to offload to GPU (0 for CPU-only)
-    )
-    logger.info(f"Model loaded successfully from {MODEL_PATH}")
-except Exception as e:
-    logger.error(f"Failed to load model from {MODEL_PATH}: {e}")
-    raise
-
 class PromptRequest(BaseModel):
     input: str
-    max_tokens: int = 100
+    max_tokens: int = 150
     temperature: float = 0.7
-    top_p: float = 0.9
+    clear_history: bool = False
+
+def get_chat_response(user_input: str, max_tokens: int = 150, temperature: float = 0.7):
+    global chat_history
+    chat_history.append(f"User: {user_input}")
+    prompt = "\n".join(chat_history) + "\nAssistant:"
+
+    try:
+        response = chat(
+            prompt,
+            max_new_tokens=max_tokens,
+            do_sample=True,
+            temperature=temperature
+        )[0]["generated_text"]
+        
+        # Extract only assistant's reply
+        assistant_reply = response.split("Assistant:")[-1].strip()
+        chat_history.append(f"Assistant: {assistant_reply}")
+        
+        return assistant_reply
+    except Exception as e:
+        logger.error(f"Generation error: {e}")
+        return f"⚠️ Error: {str(e)}"
 
 @app.get("/")
 def read_root():
@@ -83,15 +94,15 @@ def read_root():
 
 @app.post("/generate")
 def generate_text(prompt: PromptRequest):
-    try:
-        # Generate text using the Llama model
-        result = llm(
-            prompt.input,
-            max_tokens=prompt.max_tokens,
-            temperature=prompt.temperature,
-            top_p=prompt.top_p
-        )
-        return {"output": result["choices"][0]["text"]}
-    except Exception as e:
-        logger.error(f"Generation error: {e}")
-        return {"output": f"⚠️ Error: {str(e)}"}
+    global chat_history
+    
+    if prompt.clear_history:
+        chat_history = []
+        return {"output": "Chat history cleared"}
+    
+    response = get_chat_response(
+        prompt.input,
+        max_tokens=prompt.max_tokens,
+        temperature=prompt.temperature
+    )
+    return {"output": response, "history": chat_history}
