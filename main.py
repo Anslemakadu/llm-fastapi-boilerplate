@@ -12,12 +12,13 @@ logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
 # Model configuration
-REPO_ID = "TheBloke/Mistral-7B-Instruct-v0.1-GGUF"  # HF Space repository ID
+REPO_ID = "TheBloke/Mistral-7B-Instruct-v0.1-GGUF"
 MODEL_FILE = "mistral-7b-instruct-v0.1.Q4_K_M.gguf"
-LOCAL_MODEL_DIR = "models"
+LOCAL_MODEL_DIR = "/tmp/models"
 
-# Ensure model directory exists
+# Ensure model directory exists and set cache directory
 os.makedirs(LOCAL_MODEL_DIR, exist_ok=True)
+os.environ["HF_HUB_CACHE"] = "/tmp/hf_cache"
 
 # Download model from HuggingFace Hub
 try:
