@@ -3,6 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from llama_cpp import Llama
 from fastapi.responses import RedirectResponse
+from huggingface_hub import hf_hub_download
 import os
 import logging
 
@@ -11,9 +12,26 @@ logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
 # Model configuration
-MODEL_PATH = os.getenv("MODEL_PATH", "models/phi-2.Q4_K_M.gguf")
-if not os.path.exists(MODEL_PATH):
-    logger.warning(f"Model not found at {MODEL_PATH}. Ensure model is mounted in HF Space.")
+REPO_ID = "spaces/anslem19/elevatrai2.0"  # HF Space repository ID
+MODEL_FILE = "phi-2.Q4_K_M.gguf"
+LOCAL_MODEL_DIR = "models"
+
+# Ensure model directory exists
+os.makedirs(LOCAL_MODEL_DIR, exist_ok=True)
+
+# Download model from HuggingFace Hub
+try:
+    logger.info(f"Downloading model from HuggingFace Hub: {REPO_ID}/{MODEL_FILE}")
+    MODEL_PATH = hf_hub_download(
+        repo_id=REPO_ID,
+        filename=MODEL_FILE,
+        local_dir=LOCAL_MODEL_DIR,
+        local_dir_use_symlinks=False
+    )
+    logger.info(f"Model downloaded successfully to {MODEL_PATH}")
+except Exception as e:
+    logger.error(f"Failed to download model: {e}")
+    raise
 
 # Get the HF space path
 root_path = os.getenv("HF_SPACE_ROOT_PATH", "")

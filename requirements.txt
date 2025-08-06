@@ -1,9 +1,5 @@
-flask==3.1.1
-transformers==4.40.0
-torch==2.3.1+cpu
-sentence-transformers
-scikit-learn
-gunicorn
-fastapi
-uvicorn[standard]
 llama-cpp-python==0.2.57
+fastapi
+uvicorn
+sse-starlette
+huggingface-hub

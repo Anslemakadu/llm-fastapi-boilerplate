@@ -26,11 +26,15 @@ RUN pip install --no-cache-dir -r requirements.txt
 # Copy the application code
 COPY . .
 
-# Create models directory
-RUN mkdir -p /code/models
+# Create cache directories
+RUN mkdir -p /code/models && \
+    mkdir -p /tmp/hf_cache && \
+    mkdir -p /tmp/hf_home && \
+    chmod 777 /tmp/hf_cache && \
+    chmod 777 /tmp/hf_home
 
-# Note: The phi-2.Q4_K_M.gguf model should be mounted or copied from HF Space
-# The model will be available in the HF Space at runtime
+# Set Hugging Face token if needed (configure in HF Space secrets)
+ENV HF_TOKEN=$HF_TOKEN
 
 # Expose port 7860 (standard for HF Spaces)
 EXPOSE 7860
