@@ -6,4 +6,4 @@ scikit-learn
 gunicorn
 fastapi
 uvicorn[standard]
- 
+llama-cpp-python==0.2.57

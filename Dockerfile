@@ -1,31 +1,38 @@
-# Use an official lightweight Python image
+# Use an official Python image with slim variant
 FROM python:3.10-slim
 
 # Set environment vars
-ENV PYTHONDONTWRITEBYTECODE=1  
+ENV PYTHONDONTWRITEBYTECODE=1
 ENV PYTHONUNBUFFERED=1
 
 # Hugging Face Spaces FastAPI runtime label
 LABEL huggingface_hub.type="fastapi"
 
-# Set cache to /tmp (writable in HF Spaces)
-ENV TRANSFORMERS_CACHE=/tmp/hf_cache
-ENV HF_HOME=/tmp/hf_home
-
 # Set working directory
 WORKDIR /code
 
-# Install dependencies
-COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt -f https://download.pytorch.org/whl/cpu/torch_stable.html
+# Install system dependencies required for llama-cpp-python
+RUN apt-get update && apt-get install -y \
+    build-essential \
+    cmake \
+    && rm -rf /var/lib/apt/lists/*
 
-# Copy entire app into container
+# Copy requirements first to leverage Docker cache
+COPY requirements.txt .
+
+# Install Python dependencies
+RUN pip install --no-cache-dir -r requirements.txt
+
+# Copy the application code
 COPY . .
 
-# Force model download at build time
-RUN python -c "from transformers import pipeline; pipeline('text-generation', model='gpt2')"
+# Create models directory
+RUN mkdir -p /code/models
 
-# Expose port 7860
+# Note: The phi-2.Q4_K_M.gguf model should be mounted or copied from HF Space
+# The model will be available in the HF Space at runtime
+
+# Expose port 7860 (standard for HF Spaces)
 EXPOSE 7860
 
 # Start FastAPI app with proper host and port binding

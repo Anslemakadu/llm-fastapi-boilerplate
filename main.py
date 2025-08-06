@@ -1,10 +1,19 @@
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
-from transformers import pipeline
+from llama_cpp import Llama
 from fastapi.responses import RedirectResponse
-
 import os
+import logging
+
+# Configure logging
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger(__name__)
+
+# Model configuration
+MODEL_PATH = os.getenv("MODEL_PATH", "models/phi-2.Q4_K_M.gguf")
+if not os.path.exists(MODEL_PATH):
+    logger.warning(f"Model not found at {MODEL_PATH}. Ensure model is mounted in HF Space.")
 
 # Get the HF space path
 root_path = os.getenv("HF_SPACE_ROOT_PATH", "")
@@ -31,10 +40,23 @@ app.add_middleware(
 )
 
 # Load the LLM once at startup
-generator = pipeline("text-generation", model="gpt2")
+try:
+    llm = Llama(
+        model_path=MODEL_PATH,
+        n_ctx=2048,        # Context window size
+        n_threads=4,       # Number of CPU threads to use
+        n_gpu_layers=0     # Number of layers to offload to GPU (0 for CPU-only)
+    )
+    logger.info(f"Model loaded successfully from {MODEL_PATH}")
+except Exception as e:
+    logger.error(f"Failed to load model from {MODEL_PATH}: {e}")
+    raise
 
 class PromptRequest(BaseModel):
     input: str
+    max_tokens: int = 100
+    temperature: float = 0.7
+    top_p: float = 0.9
 
 @app.get("/")
 def read_root():
@@ -43,7 +65,14 @@ def read_root():
 @app.post("/generate")
 def generate_text(prompt: PromptRequest):
     try:
-        result = generator(prompt.input, max_length=100, do_sample=True)
-        return {"output": result[0]['generated_text']}
+        # Generate text using the Llama model
+        result = llm(
+            prompt.input,
+            max_tokens=prompt.max_tokens,
+            temperature=prompt.temperature,
+            top_p=prompt.top_p
+        )
+        return {"output": result["choices"][0]["text"]}
     except Exception as e:
+        logger.error(f"Generation error: {e}")
         return {"output": f"⚠️ Error: {str(e)}"}
