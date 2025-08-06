@@ -26,12 +26,13 @@ RUN pip install --no-cache-dir -r requirements.txt
 # Copy the application code
 COPY . .
 
-# Create cache directories
+# Create cache directories with proper permissions
 RUN mkdir -p /code/models && \
-    mkdir -p /tmp/hf_cache && \
-    mkdir -p /tmp/hf_home && \
-    chmod 777 /tmp/hf_cache && \
-    chmod 777 /tmp/hf_home
+    mkdir -p /code/.cache && \
+    mkdir -p /code/.cache/huggingface && \
+    mkdir -p /code/.cache/torch && \
+    chmod -R 777 /code/.cache && \
+    chmod -R 777 /code/models
 
 # Set Hugging Face token if needed (configure in HF Space secrets)
 ENV HF_TOKEN=$HF_TOKEN

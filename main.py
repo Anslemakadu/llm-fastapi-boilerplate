@@ -1,11 +1,19 @@
-from fastapi import FastAPI, Request
+import os
+import logging
+
+# Set cache directories before importing any ML libraries
+os.environ["TRANSFORMERS_CACHE"] = "/code/.cache/huggingface"
+os.environ["HF_HOME"] = "/code/.cache/huggingface"
+os.environ["HF_HUB_CACHE"] = "/code/.cache/huggingface/hub"
+os.environ["TORCH_HOME"] = "/code/.cache/torch"
+os.environ["XDG_CACHE_HOME"] = "/code/.cache"
+
+from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from fastapi.responses import RedirectResponse
 from transformers import AutoModelForCausalLM, AutoTokenizer, pipeline
 import torch
-import os
-import logging
 
 # Configure logging
 logging.basicConfig(level=logging.INFO)
@@ -13,10 +21,6 @@ logger = logging.getLogger(__name__)
 
 # Model configuration
 MODEL_ID = "microsoft/phi-3-mini-4k-instruct"
-
-# Set cache directories
-os.environ["TRANSFORMERS_CACHE"] = "/tmp/hf_cache"
-os.environ["HF_HOME"] = "/tmp/hf_home"
 
 # Load model and tokenizer
 try:
