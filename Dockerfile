@@ -1,44 +1,46 @@
-# Use an official Python image with slim variant
+# Dockerfile - Optimized for ElevatrAI LLM Server
 FROM python:3.10-slim
 
-# Set environment vars
+# Set environment variables
 ENV PYTHONDONTWRITEBYTECODE=1
 ENV PYTHONUNBUFFERED=1
+ENV PORT=7860
 
-# Hugging Face Spaces FastAPI runtime label
+# Required for HF Spaces
 LABEL huggingface_hub.type="fastapi"
 
-# Set working directory
 WORKDIR /code
 
-# Install system dependencies required for llama-cpp-python
-RUN apt-get update && apt-get install -y \
+# Install system dependencies for llama-cpp-python with optimizations
+RUN apt-get update && apt-get install -y --no-install-recommends \
     build-essential \
     cmake \
+    wget \
+    git \
+    libopenblas-dev \
+    libgomp1 \
     && rm -rf /var/lib/apt/lists/*
 
-# Copy requirements first to leverage Docker cache
+# Copy and install requirements
 COPY requirements.txt .
-
-# Install Python dependencies
 RUN pip install --no-cache-dir -r requirements.txt
 
-# Copy the application code
+# Setup cache directories for models and HF
+RUN mkdir -p /tmp/hf_cache /tmp/models /tmp/llama_cache \
+    && chmod -R 777 /tmp \
+    && mkdir -p /code/models \
+    && chmod -R 777 /code/models
+
+# Copy application code
 COPY . .
 
-# Create cache directories with proper permissions
-RUN mkdir -p /code/models && \
-    mkdir -p /code/.cache && \
-    mkdir -p /code/.cache/huggingface && \
-    mkdir -p /code/.cache/torch && \
-    chmod -R 777 /code/.cache && \
-    chmod -R 777 /code/models
+# Default model settings (can be overridden via env vars)
+ENV MODEL_REPO="TheBloke/phi-1_5-GGUF" \
+    MODEL_FILENAME="phi-1_5.Q4_K_M.gguf" \
+    N_THREADS=4 \
+    N_CTX=2048
 
-# Set Hugging Face token if needed (configure in HF Space secrets)
-ENV HF_TOKEN=$HF_TOKEN
+EXPOSE ${PORT}
 
-# Expose port 7860 (standard for HF Spaces)
-EXPOSE 7860
-
-# Start FastAPI app with proper host and port binding
+# Start the FastAPI server
 CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "7860", "--proxy-headers"]
