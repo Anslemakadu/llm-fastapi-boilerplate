@@ -59,73 +59,62 @@ logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger("elevatrai-llm")
 
 # ---------------- CONFIG ----------------
-# Runtime download from HF hub, set these env vars in your Space:
-# MODEL_REPO (namespace/repo) and MODEL_FILENAME (exact gguf filename)
-MODEL_REPO = os.environ.get("TheBloke/phi-1_5-GGUF", "").strip()  
-MODEL_FILENAME = os.environ.get("phi-1_5.Q4_K_M.gguf", "").strip()  
+# Runtime download from HF hub configuration
+MODEL_REPO = os.environ.get("MODEL_REPO", "TheBloke/phi-1_5-GGUF")  # Default model
+MODEL_FILENAME = os.environ.get("MODEL_FILENAME", "phi-1_5.Q4_K_M.gguf")  # Default filename
 
 # Thread & context tuning
 N_THREADS = int(os.environ.get("N_THREADS", "4"))
 N_CTX = int(os.environ.get("N_CTX", "1024"))
 
-# Local paths
-REPO_MODELS_DIR = "./models"      # where you may have committed .gguf locally (not recommended to commit)
-TMP_MODELS_DIR = "/tmp/models"    # writable
-os.makedirs(TMP_MODELS_DIR, exist_ok=True)
+# Setup model directory in HF Spaces
+MODEL_DIR = "/tmp/models"
+os.makedirs(MODEL_DIR, exist_ok=True)
 
-# HF token if private models needed
+# HF token configuration
 HF_TOKEN = os.environ.get("HF_HUB_TOKEN", None)
 if HF_TOKEN:
     logger.info("HF_HUB_TOKEN provided — logging in to HF hub")
     hf_login(token=HF_TOKEN)
 
-# ---------------- Model locating logic ----------------
-def find_local_gguf() -> Optional[str]:
-    # look for any .gguf in repo ./models
-    patterns = [os.path.join(REPO_MODELS_DIR, "*.gguf"), os.path.join(REPO_MODELS_DIR, "**", "*.gguf")]
-    for p in patterns:
-        files = glob.glob(p, recursive=True)
-        if files:
-            # pick first found
-            logger.info(f"Found local gguf model: {files[0]}")
-            return files[0]
-    return None
+# ---------------- Model Download Logic ----------------
+def download_model() -> str:
+    """Download model from HuggingFace Hub"""
+    logger.info(f"Downloading {MODEL_FILENAME} from {MODEL_REPO}")
+    try:
+        model_path = hf_hub_download(
+            repo_id=MODEL_REPO,
+            filename=MODEL_FILENAME,
+            local_dir=MODEL_DIR,
+            local_dir_use_symlinks=False,
+            token=HF_TOKEN
+        )
+        logger.info(f"Successfully downloaded model to {model_path}")
+        return model_path
+    except Exception as e:
+        logger.error(f"Failed to download model: {str(e)}")
+        raise RuntimeError(f"Model download failed: {str(e)}")
 
-def download_model_from_hub(repo_id: str, filename: str, local_dir: str) -> str:
-    logger.info(f"Downloading {filename} from {repo_id} into {local_dir}")
-    path = hf_hub_download(repo_id=repo_id, filename=filename, local_dir=local_dir,
-                           local_dir_use_symlinks=False, token=HF_TOKEN)
-    logger.info(f"Downloaded model to {path}")
-    return path
-
-MODEL_PATH = None
-
-# Prefer local ./models/*.gguf if present
-local = find_local_gguf()
-if local:
-    MODEL_PATH = local
-else:
-    # Otherwise try to download from HF hub if MODEL_REPO and MODEL_FILENAME set
-    if MODEL_REPO and MODEL_FILENAME:
-        try:
-            MODEL_PATH = download_model_from_hub(MODEL_REPO, MODEL_FILENAME, TMP_MODELS_DIR)
-        except Exception as e:
-            logger.exception("Model download failed")
-            raise
-    else:
-        raise RuntimeError("No GGUF model found locally and MODEL_REPO/MODEL_FILENAME not set. "
-                           "Place a .gguf in ./models or set MODEL_REPO & MODEL_FILENAME env vars.")
-
-# ---------------- load llama-cpp model ----------------
+# ---------------- Load Model ----------------
 try:
     t0 = time.time()
-    logger.info(f"Loading Llama model at {MODEL_PATH} with n_ctx={N_CTX}, n_threads={N_THREADS}")
-    llm = Llama(model_path=MODEL_PATH, n_ctx=N_CTX, n_threads=N_THREADS, n_gpu_layers=0)
-    # warm-up (small)
-    _ = llm("Hello.", max_tokens=8)
-    logger.info(f"Model loaded and warmed in {time.time()-t0:.2f}s")
+    # Always try to download/update model
+    MODEL_PATH = download_model()
+    
+    logger.info(f"Loading Llama model at {MODEL_PATH}")
+    llm = Llama(
+        model_path=MODEL_PATH,
+        n_ctx=N_CTX,
+        n_threads=N_THREADS,
+        n_gpu_layers=0
+    )
+    
+    # Warm-up inference
+    _ = llm("Hello!", max_tokens=8)
+    logger.info(f"Model loaded and warmed up in {time.time()-t0:.2f}s")
+    
 except Exception as e:
-    logger.exception("Failed to load Llama model")
+    logger.exception("Failed to initialize model")
     raise
 
 # ---------------- FastAPI ----------------
