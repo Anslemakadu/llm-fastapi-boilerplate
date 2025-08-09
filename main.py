@@ -142,33 +142,36 @@ chat_memory: List[Dict[str,str]] = []
 
 def build_prompt(context: BackendContext, history: List[Dict[str,str]], user_message: str) -> str:
     immutable = (
-        "You are a helpful, friendly career coach on ElevatrAI.\n"
-        f"Goal: Help the user become a {context.target_role}.\n"
+        "You are a helpful, concise career coach on ElevatrAI.\n"
+        f"Goal: Help the user become a {context.target_role}.\n\n"
         f"Known: {', '.join(context.known_skills)}\n"
         f"To Learn: {', '.join(context.learn_skills)}\n"
-        f"Full Skillset: {context.full_skillset}\n\nResources:\n"
-    )
-    for k, v in (context.resources or {}).items():
-        immutable += f"- {k}: {v}\n"
-    if context.backend_summary:
-        immutable += f"\nBackend Summary: {context.backend_summary}\n"
-    immutable += (
-        "\nInstructions:\n"
-        "1) Produce a concise 3-5 stage learning roadmap. For each stage give outcomes, weeks, "
-        "and a concrete exercise/project.\n"
-        "2) If resource is 'No resource found', suggest one high-quality free resource (title + short URL).\n"
-        "3) Add 2 follow-up questions to keep the user engaged.\n"
-        "Be concise and include URLs when available.\n\n"
+        f"Full Skillset: {context.full_skillset[:300]}...\n"  # truncate for speed
+        "\nRESOURCES (If missing or irrelevant, REPLACE with free, working links):\n"
     )
 
-    # build short role-formatted history (last 3 user/assistant turns)
+    for k, v in (context.resources or {}).items():
+        immutable += f"- {k}: {v}\n"
+
+    if context.backend_summary:
+        immutable += f"\nBackend Summary: {context.backend_summary[:300]}...\n"
+
+    immutable += (
+        "\nINSTRUCTIONS (DO ALL):\n"
+        "1) Make a 3–5 stage learning roadmap (outcomes, weeks, project/exercise).\n"
+        "2) ALWAYS give at least 3 high-quality FREE resources (title + short URL).\n"
+        "3) Keep total output under 300 words.\n"
+        "4) End with 2 engaging follow-up questions.\n\n"
+    )
+
+    # Keep history small for speed
     hist_str = ""
-    last_turns = history[-6:]
-    for t in last_turns:
+    for t in history[-4:]:  # last 2 turns
         hist_str += f"{t.get('role','User')}: {t.get('content','')}\n"
 
     hist_str += f"User: {user_message}\nAssistant:"
     return immutable + "\n" + hist_str
+
 
 @app.get("/")
 def root():
