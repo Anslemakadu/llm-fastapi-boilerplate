@@ -60,8 +60,8 @@ logger = logging.getLogger("elevatrai-llm")
 
 # ---------------- CONFIG ----------------
 # Runtime download from HF hub configuration
-MODEL_REPO = os.environ.get("MODEL_REPO", "TheBloke/phi-1_5-GGUF")  # Default model
-MODEL_FILENAME = os.environ.get("MODEL_FILENAME", "phi-1_5.Q4_K_M.gguf")  # Default filename
+MODEL_REPO = os.environ.get("MODEL_REPO", "TheBloke/TinyLlama-1.1B-Chat-v1.0-GGUF")  # Default model
+MODEL_FILENAME = os.environ.get("MODEL_FILENAME", "tinyllama-1.1b-chat-v1.0.Q4_K_M.gguf")  # Default filename
 
 # Thread & context tuning
 N_THREADS = int(os.environ.get("N_THREADS", "4"))
