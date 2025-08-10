@@ -213,25 +213,32 @@ def root():
 
 @app.post("/chat")
 def chat(req: ChatRequest):
-    from_scratch = not req.context.known_skills or all(s.strip() == "" for s in req.context.known_skills)
+    try:
+        from_scratch = not req.context.known_skills or all(s.strip() == "" for s in req.context.known_skills)
 
-    # Step 1
-    p1 = build_prompt_step1(req.context, req.user_message)
-    r1 = llm(p1)
-    data1 = json.loads(r1["choices"][0]["text"])
+        # Step 1
+        p1 = build_prompt_step1(req.context, req.user_message)
+        r1 = llm(p1)
+        data1 = json.loads(r1["choices"][0]["text"])
 
-    # Step 2
-    p2 = build_prompt_step2(data1, from_scratch)
-    r2 = llm(p2)
-    data2 = json.loads(r2["choices"][0]["text"])
+        # Step 2
+        p2 = build_prompt_step2(data1, from_scratch)
+        r2 = llm(p2)
+        data2 = json.loads(r2["choices"][0]["text"])
 
-    # Step 3
-    p3 = build_prompt_step3(data2)
-    r3 = llm(p3)
-    final_message = r3["choices"][0]["text"].strip()
+        # Step 3
+        p3 = build_prompt_step3(data2)
+        r3 = llm(p3)
+        final_message = r3["choices"][0]["text"].strip()
 
-    return {
-        "analysis": data1,
-        "roadmap": data2,
-        "final_message": final_message
-    }
+        # Return consistent format
+        return {
+            "output": {
+                "analysis": data1,
+                "roadmap": data2,
+                "final_message": final_message
+            }
+        }
+    except Exception as e:
+        logger.error(f"Chat endpoint error: {str(e)}")
+        return {"error": str(e)}, 500
