@@ -3,6 +3,7 @@ import os
 import time
 import glob
 import logging
+import json
 from typing import List, Dict, Optional
 
 # Configure cache directories before imports
@@ -140,37 +141,70 @@ class ChatRequest(BaseModel):
 # process-scoped chat memory; in prod store per user session
 chat_memory: List[Dict[str,str]] = []
 
-def build_prompt(context: BackendContext, history: List[Dict[str,str]], user_message: str) -> str:
-    immutable = (
-        "You are a helpful, concise career coach on ElevatrAI.\n"
-        f"Goal: Help the user become a {context.target_role}.\n\n"
-        f"Known: {', '.join(context.known_skills)}\n"
-        f"To Learn: {', '.join(context.learn_skills)}\n"
-        f"Full Skillset: {context.full_skillset[:300]}...\n"  # truncate for speed
-        "\nRESOURCES (If missing or irrelevant, REPLACE with free, working links):\n"
-    )
+# Gap Analysis / Beginner Detection
+def build_prompt_step1(context: BackendContext, user_message: str) -> str:
+    from_scratch = not context.known_skills or all(s.strip() == "" for s in context.known_skills)
 
-    for k, v in (context.resources or {}).items():
-        immutable += f"- {k}: {v}\n"
+    if from_scratch:
+        skill_part = (
+            "The user has NO prior skills or experience. "
+            "Create a foundation learning plan starting from zero."
+        )
+    else:
+        skill_part = (
+            f"Known Skills: {', '.join(context.known_skills)}\n"
+            f"Skills to Learn: {', '.join(context.learn_skills)}"
+        )
 
-    if context.backend_summary:
-        immutable += f"\nBackend Summary: {context.backend_summary[:300]}...\n"
+    return f"""
+You are an expert career analyst.
+Target Role: {context.target_role}
+{skill_part}
+Full Skillset: {', '.join(context.full_skillset)}
 
-    immutable += (
-        "\nINSTRUCTIONS (DO ALL):\n"
-        "1) Make a 3–5 stage learning roadmap (outcomes, weeks, project/exercise).\n"
-        "2) ALWAYS give at least 3 high-quality FREE resources (title + short URL).\n"
-        "3) Keep total output under 300 words.\n"
-        "4) End with 2 engaging follow-up questions.\n\n"
-    )
+User message: {user_message}
 
-    # Keep history small for speed
-    hist_str = ""
-    for t in history[-4:]:  # last 2 turns
-        hist_str += f"{t.get('role','User')}: {t.get('content','')}\n"
+Output ONLY in JSON:
+{{
+    "missing_skills": [...],
+    "unnecessary_skills": [...],
+    "recommendations": [...]
+}}
+"""
 
-    hist_str += f"User: {user_message}\nAssistant:"
-    return immutable + "\n" + hist_str
+# Roadmap
+def build_prompt_step2(step1_output: dict, from_scratch: bool) -> str:
+    base = f"You are a professional career coach. Based on this skill gap analysis: {step1_output}\n"
+    
+    if from_scratch:
+        base += (
+            "The user is a complete beginner. Start with foundational skills "
+            "before moving to intermediate and advanced ones. "
+            "Include small, confidence-building projects early."
+        )
+    else:
+        base += "Create a targeted roadmap that fills the identified skill gaps."
+
+    return base + """
+Create a 3–5 stage learning roadmap. Each stage must have:
+- Goal
+- Weeks
+- Project/Exercise
+- 3 high-quality FREE resources
+Output as JSON array.
+"""
+
+
+def build_prompt_step3(step2_output: dict) -> str:
+    return f"""
+You are an engaging AI assistant.
+Convert this roadmap into a clear, inspiring summary for the user:
+{step2_output}
+
+Make it under 300 words.
+End with 2 follow-up questions.
+"""
+
 
 
 @app.get("/")
@@ -179,26 +213,25 @@ def root():
 
 @app.post("/chat")
 def chat(req: ChatRequest):
-    global chat_memory
-    if req.clear_history:
-        chat_memory = []
-        return {"output": "Chat history cleared."}
+    from_scratch = not req.context.known_skills or all(s.strip() == "" for s in req.context.known_skills)
 
-    chat_memory.append({"role": "User", "content": req.user_message})
-    prompt = build_prompt(req.context, chat_memory, req.user_message)
-    logger.info(f"Prompt chars: {len(prompt)}")
+    # Step 1
+    p1 = build_prompt_step1(req.context, req.user_message)
+    r1 = llm(p1)
+    data1 = json.loads(r1["choices"][0]["text"])
 
-    try:
-        t0 = time.time()
-        resp = llm(prompt, max_tokens=req.max_tokens, temperature=req.temperature)
-        generated = resp["choices"][0]["text"].strip()
-        elapsed = time.time() - t0
-        chat_memory.append({"role": "Assistant", "content": generated})
-        # keep memory small
-        if len(chat_memory) > 20:
-            chat_memory = chat_memory[-20:]
-        logger.info(f"Inference took {elapsed:.2f}s")
-        return {"output": generated, "time_s": elapsed, "history": chat_memory}
-    except Exception as e:
-        logger.exception("Generation error")
-        return {"output": f"⚠️ Error during generation: {str(e)}"}
+    # Step 2
+    p2 = build_prompt_step2(data1, from_scratch)
+    r2 = llm(p2)
+    data2 = json.loads(r2["choices"][0]["text"])
+
+    # Step 3
+    p3 = build_prompt_step3(data2)
+    r3 = llm(p3)
+    final_message = r3["choices"][0]["text"].strip()
+
+    return {
+        "analysis": data1,
+        "roadmap": data2,
+        "final_message": final_message
+    }
