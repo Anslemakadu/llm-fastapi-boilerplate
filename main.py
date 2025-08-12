@@ -1,5 +1,6 @@
 # ElevatrAI LLM Server - Career Coaching Specialized
 import os
+import re
 import time
 import glob
 import logging
@@ -19,7 +20,7 @@ os.environ.update({
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import RedirectResponse
+from fastapi.responses import RedirectResponse, JSONResponse
 from pydantic import BaseModel
 from huggingface_hub import hf_hub_download, login as hf_login
 
@@ -77,6 +78,27 @@ HF_TOKEN = os.environ.get("HF_HUB_TOKEN", None)
 if HF_TOKEN:
     logger.info("HF_HUB_TOKEN provided — logging in to HF hub")
     hf_login(token=HF_TOKEN)
+    
+    
+    
+# ---------------- Utility Functions ----------------
+def safe_json_extract(text: str):
+    """
+    Attempts to extract the first valid JSON object/array from the given text.
+    Falls back to raising ValueError if no JSON found.
+    """
+    try:
+        # Try direct parse first
+        return json.loads(text)
+    except json.JSONDecodeError:
+        # Attempt to extract JSON substring with regex
+        match = re.search(r'(\{.*\}|\[.*\])', text, re.DOTALL)
+        if match:
+            try:
+                return json.loads(match.group(1))
+            except json.JSONDecodeError:
+                raise ValueError("Extracted JSON is still invalid.")
+        raise ValueError("No valid JSON found in model output.")
 
 # ---------------- Model Download Logic ----------------
 def download_model() -> str:
@@ -218,8 +240,10 @@ def chat(req: ChatRequest):
         # Step 1
         p1 = build_prompt_step1(req.context, req.user_message)
         r1 = llm(p1)
-        logger.info(f"Step 1 raw output: {r1['choices'][0]['text']}")
-        data1 = json.loads(r1["choices"][0]["text"])
+        raw1 = r1["choices"][0].get("text", "").strip()
+        if not raw1:
+            raise ValueError("LLM returned empty output for Step 1")
+        data1 = safe_json_extract(raw1)
 
         # Step 2
         p2 = build_prompt_step2(data1, from_scratch)
@@ -239,6 +263,7 @@ def chat(req: ChatRequest):
                 "final_message": final_message
             }
         }
+        
     except Exception as e:
-        logger.error(f"Chat endpoint error: {str(e)}")
-        return {"error": str(e)}, 500
+        logger.exception("Chat endpoint error")
+        return JSONResponse(status_code=500, content={"error": str(e)})
