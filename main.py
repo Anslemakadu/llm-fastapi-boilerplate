@@ -206,7 +206,6 @@ End with 2 follow-up questions.
 """
 
 
-
 @app.get("/")
 def root():
     return RedirectResponse(url="/docs")
@@ -219,6 +218,7 @@ def chat(req: ChatRequest):
         # Step 1
         p1 = build_prompt_step1(req.context, req.user_message)
         r1 = llm(p1)
+        logger.info(f"Step 1 raw output: {r1['choices'][0]['text']}")
         data1 = json.loads(r1["choices"][0]["text"])
 
         # Step 2
