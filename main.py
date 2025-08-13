@@ -47,8 +47,8 @@ N_THREADS = int(os.environ.get("N_THREADS", "4"))
 N_CTX = int(os.environ.get("N_CTX", "1024"))
 
 # Setup model directory in HF Spaces
-MODEL_DIR = "/tmp/models"
-os.makedirs(MODEL_DIR, exist_ok=True)
+# MODEL_DIR = "/tmp/models"
+# os.makedirs(MODEL_DIR, exist_ok=True)
 
 # HF token configuration
 HF_TOKEN = os.environ.get("HF_HUB_TOKEN", None)
@@ -80,13 +80,13 @@ def download_model() -> str:
     """Download model from HuggingFace Hub"""
     logger.info(f"Downloading {MODEL_FILENAME} from {MODEL_REPO}")
     try:
-        cache_dir = os.path.join(os.getcwd(), "models_cache")
+        cache_dir = os.getenv("MODEL_CACHE", "/code/models")
         os.makedirs(cache_dir, exist_ok=True)
         
         model_path = hf_hub_download(
             repo_id=MODEL_REPO,
             filename=MODEL_FILENAME,
-            local_dir=MODEL_DIR,
+            local_dir=cache_dir,
             local_dir_use_symlinks=False,
             token=HF_TOKEN
         )
