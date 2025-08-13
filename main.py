@@ -15,6 +15,15 @@ from pydantic import BaseModel
 from huggingface_hub import hf_hub_download, login as hf_login
 from llama_cpp import Llama
 
+
+# --- setting caches BEFORE importing huggingface_hub/llama libs ---
+os.environ["TRANSFORMERS_CACHE"] = "/tmp/hf_cache"
+os.environ["HF_HOME"] = "/tmp/hf_home"
+os.environ["HF_HUB_CACHE"] = "/tmp/hf_cache/hub"
+os.environ["TORCH_HOME"] = "/tmp/torch_cache"
+os.environ["XDG_CACHE_HOME"] = "/tmp/xdg_cache"
+
+
 # Import llama_cpp with proper error handling
 try:
     from llama_cpp import Llama
@@ -23,14 +32,6 @@ except ImportError:
         "llama-cpp-python is not installed. Please install it with:\n"
         "pip install llama-cpp-python==0.2.57"
     )
-
-# --- setting caches BEFORE importing huggingface_hub/llama libs ---
-# writable tmp locations in HF Spaces
-os.environ["TRANSFORMERS_CACHE"] = "/tmp/hf_cache"
-os.environ["HF_HOME"] = "/tmp/hf_home"
-os.environ["HF_HUB_CACHE"] = "/tmp/hf_cache/hub"
-os.environ["TORCH_HOME"] = "/tmp/torch_cache"
-os.environ["XDG_CACHE_HOME"] = "/tmp/xdg_cache"
 
 # Set up logging
 logging.basicConfig(level=logging.INFO)
@@ -91,6 +92,7 @@ def download_model() -> str:
     except Exception as e:
         logger.error(f"Failed to download model: {str(e)}")
         raise RuntimeError(f"Model download failed: {str(e)}")
+    
 
 # ---------------- Load Model ----------------
 try:
@@ -138,6 +140,7 @@ app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], all
 
 # ---------- Request Models ----------
 class SkillGapRequest(BaseModel):
+    known_skills: List[str]
     missing_skills: List[str]
 
 class RoadmapRequest(BaseModel):
@@ -200,7 +203,10 @@ async def roadmap(req: RoadmapRequest):
 async def chat(req: ChatRequest):
     # Initialize session if new
     if req.session_id not in conversation_history:
-        conversation_history[req.session_id] = []
+        conversation_history[req.session_id] = [{
+            "role": "system",
+            "content": "You are ElevatrAI, a career coach. Stay in character and always provide helpful, clear, and encouraging career guidance."
+        }]
 
     # Append user message
     conversation_history[req.session_id].append({"role": "user", "content": req.message})
