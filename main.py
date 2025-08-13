@@ -80,6 +80,9 @@ def download_model() -> str:
     """Download model from HuggingFace Hub"""
     logger.info(f"Downloading {MODEL_FILENAME} from {MODEL_REPO}")
     try:
+        cache_dir = os.path.join(os.getcwd(), "models_cache")
+        os.makedirs(cache_dir, exist_ok=True)
+        
         model_path = hf_hub_download(
             repo_id=MODEL_REPO,
             filename=MODEL_FILENAME,
@@ -87,6 +90,7 @@ def download_model() -> str:
             local_dir_use_symlinks=False,
             token=HF_TOKEN
         )
+        
         logger.info(f"Successfully downloaded model to {model_path}")
         return model_path
     except Exception as e:
