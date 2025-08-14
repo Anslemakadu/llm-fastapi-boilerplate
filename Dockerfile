@@ -42,8 +42,8 @@ RUN mkdir -p /tmp/hf_cache /tmp/models /tmp/llama_cache \
 COPY . .
 
 # Default model settings (can be overridden via env vars)
-ENV MODEL_REPO="TheBloke/TinyLlama-1.1B-Chat-v1.0-GGUF" \
-    MODEL_FILENAME="tinyllama-1.1b-chat-v1.0.Q4_K_M.gguf" \
+ENV MODEL_REPO="TheBloke/Mistral-7B-Instruct-v0.2-GGUF" \
+    MODEL_FILENAME="mistral-7b-instruct-v0.2.Q4_K_M.gguf" \
     N_THREADS=4 \
     N_CTX=2048 
 
