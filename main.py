@@ -95,7 +95,7 @@ def download_model() -> str:
             repo_id=MODEL_REPO,
             filename=MODEL_FILENAME,
             cache_dir=hub_cache,
-            local_dir=cache_dir,
+            # local_dir=cache_dir,
             local_dir_use_symlinks=False,
             token=HF_TOKEN
         )
