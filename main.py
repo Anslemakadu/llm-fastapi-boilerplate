@@ -139,10 +139,11 @@ def generate_response(prompt: str) -> str:
     Keeps formatting simple, trims spaces, and avoids model echo.
     """
     try:
+        formatted_prompt = f"""[INST] {prompt} [/INST]"""
         output = llm(
-            prompt,
+            formatted_prompt,
             max_tokens=512,
-            stop=["User:", "Assistant:"],
+            stop=["</s>"],
             echo=False
         )
         return output["choices"][0]["text"].strip()
