@@ -181,17 +181,14 @@ def root():
 # Skill Gap Endpoint
 @app.post("/skillgap")
 async def skill_gap(req: SkillGapRequest):
-    prompt = f"""
-    You are a career coach. 
-    The user already has these skills: {", ".join(req.known_skills)}.
-    They are missing these skills: {", ".join(req.missing_skills)}.
-
-    Write a friendly, encouraging explanation that:
-    1. Acknowledges their current skills and strengths.
-    2. Clearly explains why the missing skills matter.
-    3. Shows how both sets of skills fit into their target role.
-    Avoid listing resources — focus on motivation and clarity in a conversational tone.
-    """
+    prompt = (
+    f"You are a career coach.\n"
+    f"The user already has these skills: {', '.join(req.known_skills)}.\n"
+    f"They are missing these skills: {', '.join(req.missing_skills)}.\n\n"
+    "Write a friendly, encouraging explanation that acknowledges their current strengths, "
+    "explains why the missing skills matter, and shows how both sets of skills fit into their target role. "
+    "Do not list resources. Respond in a warm, conversational tone."
+    )
     response = generate_response(prompt)
     return {"message": response}
 
