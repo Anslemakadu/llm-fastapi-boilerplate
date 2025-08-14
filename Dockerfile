@@ -2,13 +2,20 @@
 FROM python:3.10-slim
 
 # Set environment variables
-ENV PYTHONDONTWRITEBYTECODE=1
-ENV PYTHONUNBUFFERED=1
-ENV PORT=7860
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PORT=7860 \
+    HOME=/tmp \
+    HF_HOME=/tmp/hf_home \
+    HUGGINGFACE_HUB_CACHE=/tmp/hf_cache \
+    TRANSFORMERS_CACHE=/tmp/hf_cache \
+    XDG_CACHE_HOME=/tmp/xdg_cache \
+    MODEL_CACHE=/code/models
 
 # Required for HF Spaces
 LABEL huggingface_hub.type="fastapi"
 
+# Working directory
 WORKDIR /code
 
 # Install system dependencies for llama-cpp-python with optimizations
@@ -38,7 +45,7 @@ COPY . .
 ENV MODEL_REPO="TheBloke/TinyLlama-1.1B-Chat-v1.0-GGUF" \
     MODEL_FILENAME="tinyllama-1.1b-chat-v1.0.Q4_K_M.gguf" \
     N_THREADS=4 \
-    N_CTX=2048
+    N_CTX=2048 
 
 EXPOSE ${PORT}
 

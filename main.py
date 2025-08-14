@@ -1,5 +1,17 @@
 # ElevatrAI LLM Server - Career Coaching Specialized
 import os
+
+# --- setting caches BEFORE importing huggingface_hub/llama libs ---
+os.environ.setdefault("HOME", "/tmp")
+os.environ.setdefault("HF_HOME", "/tmp/hf_home")
+os.environ.setdefault("HUGGINGFACE_HUB_CACHE", "/tmp/hf_cache")
+os.environ.setdefault("TRANSFORMERS_CACHE", "/tmp/hf_cache")
+os.environ.setdefault("XDG_CACHE_HOME", "/tmp/xdg_cache")
+
+# Ensure dirs exist
+for key in ("HF_HOME", "HUGGINGFACE_HUB_CACHE", "TRANSFORMERS_CACHE", "XDG_CACHE_HOME"):
+    os.makedirs(os.environ[key], exist_ok=True)
+
 import re
 import time
 import glob
@@ -14,15 +26,6 @@ from fastapi.responses import RedirectResponse, JSONResponse
 from pydantic import BaseModel
 from huggingface_hub import hf_hub_download, login as hf_login
 from llama_cpp import Llama
-
-
-# --- setting caches BEFORE importing huggingface_hub/llama libs ---
-os.environ["TRANSFORMERS_CACHE"] = "/tmp/hf_cache"
-os.environ["HF_HOME"] = "/tmp/hf_home"
-os.environ["HF_HUB_CACHE"] = "/tmp/hf_cache/hub"
-os.environ["TORCH_HOME"] = "/tmp/torch_cache"
-os.environ["XDG_CACHE_HOME"] = "/tmp/xdg_cache"
-
 
 # Import llama_cpp with proper error handling
 try:
@@ -80,18 +83,27 @@ def download_model() -> str:
     """Download model from HuggingFace Hub"""
     logger.info(f"Downloading {MODEL_FILENAME} from {MODEL_REPO}")
     try:
+        # Ensure cache directory exists
         cache_dir = os.getenv("MODEL_CACHE", "/code/models")
         os.makedirs(cache_dir, exist_ok=True)
+        
+        # hub cache used internally by huggingface_hub
+        hub_cache = os.environ.get("HUGGINGFACE_HUB_CACHE", "/tmp/hf_cache")
+        os.makedirs(hub_cache, exist_ok=True)
         
         model_path = hf_hub_download(
             repo_id=MODEL_REPO,
             filename=MODEL_FILENAME,
+            cache_dir=hub_cache,
             local_dir=cache_dir,
             local_dir_use_symlinks=False,
             token=HF_TOKEN
         )
         
-        logger.info(f"Successfully downloaded model to {model_path}")
+        logger.info(
+            f"Successfully downloaded model to {model_path}"
+            f"(hub_cache={hub_cache}, local_dir={cache_dir}"
+            )
         return model_path
     except Exception as e:
         logger.error(f"Failed to download model: {str(e)}")
