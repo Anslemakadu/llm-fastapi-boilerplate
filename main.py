@@ -42,9 +42,9 @@ logger = logging.getLogger("elevatrai-llm")
 
 # ---------------- CONFIG ----------------
 # Runtime download from HF hub configuration
-MODEL_REPO = os.environ.get("MODEL_REPO", "TheBloke/Mistral-7B-Instruct-v0.2-GGUF")  # Default model
-MODEL_FILENAME = os.environ.get("MODEL_FILENAME", "mistral-7b-instruct-v0.2.Q3_K_S.gguf")  # Default filename
-BATCH_SIZE = int(os.environ.get("BATCH_SIZE", "16"))
+MODEL_REPO = os.environ.get("MODEL_REPO", "TheBloke/TinyLlama-1.1B-Chat-v1.0-GGUF")  # Default model
+MODEL_FILENAME = os.environ.get("MODEL_FILENAME", "tinyllama-1.1b-chat-v1.0.Q3_K_M.gguf")  # Default filename
+BATCH_SIZE = int(os.environ.get("BATCH_SIZE", "64"))
 
 # Thread & context tuning
 N_THREADS = int(os.environ.get("N_THREADS", "4"))
@@ -144,7 +144,7 @@ def generate_response(prompt: str) -> str:
         formatted_prompt = f"""[INST] {prompt} [/INST]"""
         output = llm(
             formatted_prompt,
-            max_tokens=200,
+            max_tokens=256,
             stop=["</s>"],
             echo=False
         )
