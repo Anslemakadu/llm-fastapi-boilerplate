@@ -42,8 +42,8 @@ logger = logging.getLogger("elevatrai-llm")
 
 # ---------------- CONFIG ----------------
 # Runtime download from HF hub configuration
-MODEL_REPO = os.environ.get("MODEL_REPO", "TheBloke/Mistral-7B-Instruct-v0.1-GGUF")  # Default model
-MODEL_FILENAME = os.environ.get("MODEL_FILENAME", "mistral-7b-instruct-v0.1.Q4_K_M.gguf")  # Default filename
+MODEL_REPO = os.environ.get("MODEL_REPO", "TheBloke/Mistral-7B-Instruct-v0.2-GGUF")  # Default model
+MODEL_FILENAME = os.environ.get("MODEL_FILENAME", "mistral-7b-instruct-v0.2.Q3_K_M.gguf")  # Default filename
 
 # Thread & context tuning
 N_THREADS = int(os.environ.get("N_THREADS", "4"))
@@ -142,7 +142,7 @@ def generate_response(prompt: str) -> str:
         formatted_prompt = f"""[INST] {prompt} [/INST]"""
         output = llm(
             formatted_prompt,
-            max_tokens=512,
+            max_tokens=256,
             stop=["</s>"],
             echo=False
         )
@@ -188,12 +188,24 @@ async def skill_gap(req: SkillGapRequest):
     f"They have these skills: {', '.join(req.known_skills)}.\n"
     f"They are missing these skills: {', '.join(req.missing_skills)}.\n"
     
-    "Write a friendly, encouraging explanation that acknowledges their current strengths, "
-    "explains why the missing skills matter, and shows how both sets of skills fit into their target role. "
-    "Do not list resources. Respond in a warm, explanatory tone."
+    "Present your response in the following structure:\n"
+    "• Target Role: <role>\n"
+    "• Known Skills:\n"
+    "   - <skill 1>\n"
+    "   - <skill 2>\n"
+    "• Missing Skills:\n"
+    "   - <skill 1>\n"
+    "   - <skill 2>\n"
+    "• Why the Missing Skills Matter:\n"
+    "   - Explain clearly and encouragingly why each missing skill is important for succeeding in the target role, "
+    "how it complements their known skills, and how it impacts their career growth.\n\n"
+    
+    "Use a friendly, encouraging tone while keeping the bullet point structure exactly as shown above. "
+    "Do not list resources."
     )
     response = generate_response(prompt)
     return {"message": response}
+
 
 # Roadmap Endpoint
 @app.post("/roadmap")
