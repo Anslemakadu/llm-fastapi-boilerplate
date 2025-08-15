@@ -44,11 +44,11 @@ logger = logging.getLogger("elevatrai-llm")
 # Runtime download from HF hub configuration
 MODEL_REPO = os.environ.get("MODEL_REPO", "TheBloke/TinyLlama-1.1B-Chat-v1.0-GGUF")  # Default model
 MODEL_FILENAME = os.environ.get("MODEL_FILENAME", "tinyllama-1.1b-chat-v1.0.Q3_K_M.gguf")  # Default filename
-BATCH_SIZE = int(os.environ.get("BATCH_SIZE", "64"))
+BATCH_SIZE = int(os.environ.get("BATCH_SIZE", "512"))
 
 # Thread & context tuning
-N_THREADS = int(os.environ.get("N_THREADS", "4"))
-N_CTX = int(os.environ.get("N_CTX", "1024"))
+N_THREADS = int(os.environ.get("N_THREADS", "2"))
+N_CTX = int(os.environ.get("N_CTX", "512"))
 
 # Setup model directory in HF Spaces
 # MODEL_DIR = "/tmp/models"
