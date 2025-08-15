@@ -42,8 +42,8 @@ logger = logging.getLogger("elevatrai-llm")
 
 # ---------------- CONFIG ----------------
 # Runtime download from HF hub configuration
-MODEL_REPO = os.environ.get("MODEL_REPO", "TheBloke/Mistral-7B-Instruct-v0.2-GGUF")  # Default model
-MODEL_FILENAME = os.environ.get("MODEL_FILENAME", "mistral-7b-instruct-v0.2.Q4_K_M.gguf")  # Default filename
+MODEL_REPO = os.environ.get("MODEL_REPO", "TheBloke/Mistral-7B-Instruct-v0.1-GGUF")  # Default model
+MODEL_FILENAME = os.environ.get("MODEL_FILENAME", "mistral-7b-instruct-v0.1.Q4_K_M.gguf")  # Default filename
 
 # Thread & context tuning
 N_THREADS = int(os.environ.get("N_THREADS", "4"))
@@ -157,6 +157,7 @@ app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], all
 
 # ---------- Request Models ----------
 class SkillGapRequest(BaseModel):
+    role: str
     known_skills: List[str]
     missing_skills: List[str]
 
@@ -183,11 +184,13 @@ def root():
 async def skill_gap(req: SkillGapRequest):
     prompt = (
     f"You are a career coach.\n"
-    f"The user already has these skills: {', '.join(req.known_skills)}.\n"
-    f"They are missing these skills: {', '.join(req.missing_skills)}.\n\n"
+    f"The user is targeting the role of {req.role}.\n"
+    f"They have these skills: {', '.join(req.known_skills)}.\n"
+    f"They are missing these skills: {', '.join(req.missing_skills)}.\n"
+    
     "Write a friendly, encouraging explanation that acknowledges their current strengths, "
     "explains why the missing skills matter, and shows how both sets of skills fit into their target role. "
-    "Do not list resources. Respond in a warm, conversational tone."
+    "Do not list resources. Respond in a warm, explanatory tone."
     )
     response = generate_response(prompt)
     return {"message": response}
