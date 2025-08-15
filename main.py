@@ -127,7 +127,7 @@ try:
     )
     
     # Warm-up inference
-    _ = llm("Hello!", max_tokens=8)
+    _ = llm("Hello!", max_tokens=4, temperature=0.0)
     logger.info(f"Model loaded and warmed up in {time.time()-t0:.2f}s")
     
 except Exception as e:
