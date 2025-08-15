@@ -44,6 +44,7 @@ logger = logging.getLogger("elevatrai-llm")
 # Runtime download from HF hub configuration
 MODEL_REPO = os.environ.get("MODEL_REPO", "TheBloke/Mistral-7B-Instruct-v0.2-GGUF")  # Default model
 MODEL_FILENAME = os.environ.get("MODEL_FILENAME", "mistral-7b-instruct-v0.2.Q3_K_S.gguf")  # Default filename
+BATCH_SIZE = int(os.environ.get("BATCH_SIZE", "16"))
 
 # Thread & context tuning
 N_THREADS = int(os.environ.get("N_THREADS", "4"))
@@ -121,7 +122,8 @@ try:
         model_path=MODEL_PATH,
         n_ctx=N_CTX,
         n_threads=N_THREADS,
-        n_gpu_layers=0
+        n_gpu_layers=0,
+        n_batch=BATCH_SIZE
     )
     
     # Warm-up inference
@@ -142,7 +144,7 @@ def generate_response(prompt: str) -> str:
         formatted_prompt = f"""[INST] {prompt} [/INST]"""
         output = llm(
             formatted_prompt,
-            max_tokens=256,
+            max_tokens=200,
             stop=["</s>"],
             echo=False
         )

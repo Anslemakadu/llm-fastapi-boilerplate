@@ -44,8 +44,8 @@ COPY . .
 # Default model settings (can be overridden via env vars)
 ENV MODEL_REPO="TheBloke/Mistral-7B-Instruct-v0.2-GGUF" \
     MODEL_FILENAME="mistral-7b-instruct-v0.2.Q3_K_S.gguf" \
-    N_THREADS=4 \
-    N_CTX=1024 
+    N_THREADS=2 \
+    N_CTX=512 
 
 EXPOSE ${PORT}
 
