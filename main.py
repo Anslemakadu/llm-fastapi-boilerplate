@@ -42,8 +42,8 @@ logger = logging.getLogger("elevatrai-llm")
 
 # ---------------- CONFIG ----------------
 # Runtime download from HF hub configuration
-MODEL_REPO = os.environ.get("MODEL_REPO", "bartowski/Qwen2.5-1.5B-Instruct-GGUF")  # Default model
-MODEL_FILENAME = os.environ.get("MODEL_FILENAME", "Qwen2.5-1.5B-Instruct-IQ4_XS.gguf")  # Default filename
+MODEL_REPO = os.environ.get("MODEL_REPO", "TheBloke/Mistral-7B-Instruct-v0.2-GGUF")  # Default model
+MODEL_FILENAME = os.environ.get("MODEL_FILENAME", "mistral-7b-instruct-v0.2.Q3_K_S.gguf")  # Default filename
 
 # Thread & context tuning
 N_THREADS = int(os.environ.get("N_THREADS", "4"))

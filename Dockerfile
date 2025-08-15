@@ -42,8 +42,8 @@ RUN mkdir -p /tmp/hf_cache /tmp/models /tmp/llama_cache \
 COPY . .
 
 # Default model settings (can be overridden via env vars)
-ENV MODEL_REPO="bartowski/Qwen2.5-1.5B-Instruct-GGUF" \
-    MODEL_FILENAME="Qwen2.5-1.5B-Instruct-IQ4_XS.gguf" \
+ENV MODEL_REPO="TheBloke/Mistral-7B-Instruct-v0.2-GGUF" \
+    MODEL_FILENAME="mistral-7b-instruct-v0.2.Q3_K_S.gguf" \
     N_THREADS=4 \
     N_CTX=1024 
 
