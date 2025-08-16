@@ -42,8 +42,8 @@ logger = logging.getLogger("elevatrai-llm")
 
 # ---------------- CONFIG ----------------
 # Runtime download from HF hub configuration
-MODEL_REPO = os.environ.get("MODEL_REPO", "Qwen/Qwen2.5-3B-Instruct-GGUF") 
-MODEL_FILENAME = os.environ.get("MODEL_FILENAME", "qwen2.5-3b-instruct-q2_k.gguf") 
+MODEL_REPO = os.environ.get("MODEL_REPO", "second-state/Qwen1.5-1.8B-Chat-GGUF") 
+MODEL_FILENAME = os.environ.get("MODEL_FILENAME", "Qwen1.5-1.8B-Chat-Q2_K.gguf") 
 BATCH_SIZE = int(os.environ.get("BATCH_SIZE", "16"))
 
 # Thread & context tuning

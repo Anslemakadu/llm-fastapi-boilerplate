@@ -45,8 +45,8 @@ RUN mkdir -p /tmp/hf_cache /tmp/models /tmp/llama_cache \
 COPY . .
 
 # Default model settings (can be overridden via env vars)
-ENV MODEL_REPO="Qwen/Qwen2.5-3B-Instruct-GGUF" \
-    MODEL_FILENAME="qwen2.5-3b-instruct-q2_k.gguf" \
+ENV MODEL_REPO="second-state/Qwen1.5-1.8B-Chat-GGUF" \
+    MODEL_FILENAME="Qwen1.5-1.8B-Chat-Q2_K.gguf" \
     N_CTX=1024 
 
 EXPOSE ${PORT}
