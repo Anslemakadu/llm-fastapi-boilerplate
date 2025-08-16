@@ -1,4 +1,4 @@
-llama-cpp-python
+# requirements.txt - without llama-cpp-python (installed separately)
 fastapi
 uvicorn[standard]
 huggingface_hub

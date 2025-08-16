@@ -18,16 +18,22 @@ LABEL huggingface_hub.type="fastapi"
 # Working directory
 WORKDIR /code
 
-# Install minimal system dependencies
+# Install system dependencies needed for llama-cpp-python
 RUN apt-get update && apt-get install -y --no-install-recommends \
+    build-essential \
+    cmake \
     curl \
     && rm -rf /var/lib/apt/lists/*
 
-# Copy and install requirements
+# Copy and install requirements in two steps for better optimization
 COPY requirements.txt .
 
-# Install all requirements (llama-cpp-python will use pre-compiled wheels)
-RUN pip install --no-cache-dir -r requirements.txt
+# Install llama-cpp-python with CPU-optimized pre-built wheel first
+RUN pip install --no-cache-dir --only-binary=all llama-cpp-python || \
+    pip install --no-cache-dir llama-cpp-python
+
+# Install remaining requirements
+RUN pip install --no-cache-dir fastapi uvicorn[standard] huggingface_hub pydantic python-dotenv python-multipart jsonschema
 
 # Setup cache directories for models and HF
 RUN mkdir -p /tmp/hf_cache /tmp/models /tmp/llama_cache \
