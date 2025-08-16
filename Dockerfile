@@ -30,7 +30,10 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 # Copy and install requirements
 COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+
+# Upgrade pip before installing
+RUN pip install --upgrade pip \
+    && pip install --no-cache-dir -r requirements.txt
 
 # Setup cache directories for models and HF
 RUN mkdir -p /tmp/hf_cache /tmp/models /tmp/llama_cache \
