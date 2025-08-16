@@ -42,9 +42,9 @@ logger = logging.getLogger("elevatrai-llm")
 
 # ---------------- CONFIG ----------------
 # Runtime download from HF hub configuration
-MODEL_REPO = os.environ.get("MODEL_REPO", "microsoft/Phi-3-mini-4k-instruct-gguf") 
-MODEL_FILENAME = os.environ.get("MODEL_FILENAME", "Phi-3-mini-4k-instruct-q4.gguf") 
-BATCH_SIZE = int(os.environ.get("BATCH_SIZE", "32"))
+MODEL_REPO = os.environ.get("MODEL_REPO", "Qwen/Qwen2.5-3B-Instruct-GGUF") 
+MODEL_FILENAME = os.environ.get("MODEL_FILENAME", "qwen2.5-3b-instruct-q2_k.gguf") 
+BATCH_SIZE = int(os.environ.get("BATCH_SIZE", "16"))
 
 # Thread & context tuning
 N_THREADS = int(os.environ.get("N_THREADS",  str(os.cpu_count())))
@@ -140,7 +140,10 @@ def generate_response(prompt: str) -> str:
     Generate a response from the already-loaded LLaMA model.
     """
     try:
-        formatted_prompt = f"<s><|user|>\n{prompt}<|end|>\n<|assistant|>\n"
+        formatted_prompt = f"""<|im_start|>user
+            {prompt}<|im_end|>
+            <|im_start|>assistant
+            """
         output = llm(
             formatted_prompt,
             max_tokens=300,
@@ -148,8 +151,8 @@ def generate_response(prompt: str) -> str:
             top_p=0.9,             # nucleus sampling
             top_k=40,              # restrict token pool
             # repetition_penalty=1.1,   # discourage repetition
-            stop=["<|end|>", "<|endoftext|>"], 
-            echo=False
+            stop=["<|end|>", "<|endoftext|>"]
+            # echo=False
         )
         return output["choices"][0]["text"].strip()
     except Exception as e:

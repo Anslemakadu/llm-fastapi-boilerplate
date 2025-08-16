@@ -45,8 +45,8 @@ RUN mkdir -p /tmp/hf_cache /tmp/models /tmp/llama_cache \
 COPY . .
 
 # Default model settings (can be overridden via env vars)
-ENV MODEL_REPO="microsoft/Phi-3-mini-4k-instruct-gguf" \
-    MODEL_FILENAME="Phi-3-mini-4k-instruct-q4.gguf" \
+ENV MODEL_REPO="Qwen/Qwen2.5-3B-Instruct-GGUF" \
+    MODEL_FILENAME="qwen2.5-3b-instruct-q2_k.gguf" \
     N_CTX=1024 
 
 EXPOSE ${PORT}
