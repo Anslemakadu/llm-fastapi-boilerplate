@@ -140,7 +140,7 @@ def generate_response(prompt: str) -> str:
     Generate a response from the already-loaded LLaMA model.
     """
     try:
-        formatted_prompt = f"""[INST] {prompt} [/INST]"""
+        formatted_prompt = f"<s><|user|>\n{prompt}<|end|>\n<|assistant|>\n"
         output = llm(
             formatted_prompt,
             max_tokens=300,
@@ -148,7 +148,7 @@ def generate_response(prompt: str) -> str:
             top_p=0.9,             # nucleus sampling
             top_k=40,              # restrict token pool
             repetition_penalty=1.1,   # discourage repetition
-            stop=["</s>"], 
+            stop=["<|end|>", "<|endoftext|>"], 
             echo=False
         )
         return output["choices"][0]["text"].strip()
