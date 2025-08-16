@@ -1,4 +1,4 @@
-# Dockerfile - Optimized for ElevatrAI LLM Server (Fast Build)
+# Dockerfile - Optimized for ElevatrAI LLM Server
 FROM python:3.10-slim
 
 # Set environment variables
@@ -18,22 +18,19 @@ LABEL huggingface_hub.type="fastapi"
 # Working directory
 WORKDIR /code
 
-# Install system dependencies needed for llama-cpp-python
+# Install system dependencies for llama-cpp-python with optimizations
 RUN apt-get update && apt-get install -y --no-install-recommends \
     build-essential \
     cmake \
-    curl \
+    wget \
+    git \
+    libopenblas-dev \
+    libgomp1 \
     && rm -rf /var/lib/apt/lists/*
 
-# Copy and install requirements in two steps for better optimization
+# Copy and install requirements
 COPY requirements.txt .
-
-# Install llama-cpp-python with CPU-optimized pre-built wheel first
-RUN pip install --no-cache-dir --only-binary=all llama-cpp-python || \
-    pip install --no-cache-dir llama-cpp-python
-
-# Install remaining requirements
-RUN pip install --no-cache-dir fastapi uvicorn[standard] huggingface_hub pydantic python-dotenv python-multipart jsonschema
+RUN pip install --no-cache-dir -r requirements.txt
 
 # Setup cache directories for models and HF
 RUN mkdir -p /tmp/hf_cache /tmp/models /tmp/llama_cache \
@@ -44,10 +41,10 @@ RUN mkdir -p /tmp/hf_cache /tmp/models /tmp/llama_cache \
 # Copy application code
 COPY . .
 
-# Default model settings (updated context size for Phi-3)
+# Default model settings (can be overridden via env vars)
 ENV MODEL_REPO="microsoft/Phi-3-mini-4k-instruct-gguf" \
     MODEL_FILENAME="Phi-3-mini-4k-instruct-q4.gguf" \
-    N_CTX=4096 
+    N_CTX=1024 
 
 EXPOSE ${PORT}
 
