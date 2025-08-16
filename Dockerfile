@@ -32,6 +32,12 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
+# Build llama.cpp from source with Phi-3 support (latest)
+RUN git clone https://github.com/ggerganov/llama.cpp.git /tmp/llama.cpp \
+    && cd /tmp/llama.cpp \
+    && make clean && make -j$(nproc) \
+    && pip install --no-cache-dir /tmp/llama.cpp
+
 # Setup cache directories for models and HF
 RUN mkdir -p /tmp/hf_cache /tmp/models /tmp/llama_cache \
     && chmod -R 777 /tmp \
