@@ -43,7 +43,7 @@ logger = logging.getLogger("elevatrai-llm")
 # ---------------- CONFIG ----------------
 # Runtime download from HF hub configuration
 MODEL_REPO = os.environ.get("MODEL_REPO", "microsoft/Phi-3-mini-4k-instruct-gguf") 
-MODEL_FILENAME = os.environ.get("MODEL_FILENAME", "Phi-3-mini-4k-instruct-Q4_K_M.gguf") 
+MODEL_FILENAME = os.environ.get("MODEL_FILENAME", "Phi-3-mini-4k-instruct.Q4_K_M.gguf") 
 BATCH_SIZE = int(os.environ.get("BATCH_SIZE", "32"))
 
 # Thread & context tuning

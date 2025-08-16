@@ -43,7 +43,7 @@ COPY . .
 
 # Default model settings (can be overridden via env vars)
 ENV MODEL_REPO="microsoft/Phi-3-mini-4k-instruct-gguf" \
-    MODEL_FILENAME="Phi-3-mini-4k-instruct-Q4_K_M.gguf" \
+    MODEL_FILENAME="Phi-3-mini-4k-instruct.Q4_K_M.gguf" \
     N_CTX=1024 
 
 EXPOSE ${PORT}
