@@ -1,8 +1,8 @@
-# requirements.txt - minimal, optimized for CPU inference
 llama-cpp-python
 fastapi
-uvicorn
+uvicorn[standard]
 huggingface_hub
 pydantic
 python-dotenv
+python-multipart
 jsonschema
