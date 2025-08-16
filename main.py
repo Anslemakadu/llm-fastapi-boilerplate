@@ -147,7 +147,7 @@ def generate_response(prompt: str) -> str:
             temperature=0.7,       # balance between creative and focused
             top_p=0.9,             # nucleus sampling
             top_k=40,              # restrict token pool
-            repetition_penalty=1.1,   # discourage repetition
+            # repetition_penalty=1.1,   # discourage repetition
             stop=["<|end|>", "<|endoftext|>"], 
             echo=False
         )
