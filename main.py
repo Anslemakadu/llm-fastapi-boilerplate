@@ -42,13 +42,13 @@ logger = logging.getLogger("elevatrai-llm")
 
 # ---------------- CONFIG ----------------
 # Runtime download from HF hub configuration
-MODEL_REPO = os.environ.get("MODEL_REPO", "TheBloke/Mistral-7B-Instruct-v0.2-GGUF")  # Default model
-MODEL_FILENAME = os.environ.get("MODEL_FILENAME", "mistral-7b-instruct-v0.2.Q3_K_S.gguf")  # Default filename
-BATCH_SIZE = int(os.environ.get("BATCH_SIZE", "256"))
+MODEL_REPO = os.environ.get("MODEL_REPO", "microsoft/Phi-3-mini-4k-instruct-gguf") 
+MODEL_FILENAME = os.environ.get("MODEL_FILENAME", "Phi-3-mini-4k-instruct-q4.gguf") 
+BATCH_SIZE = int(os.environ.get("BATCH_SIZE", "32"))
 
 # Thread & context tuning
 N_THREADS = int(os.environ.get("N_THREADS",  str(os.cpu_count())))
-N_CTX = int(os.environ.get("N_CTX", "512"))
+N_CTX = int(os.environ.get("N_CTX", "1024"))
 
 # Setup model directory in HF Spaces
 # MODEL_DIR = "/tmp/models"
@@ -138,14 +138,17 @@ except Exception as e:
 def generate_response(prompt: str) -> str:
     """
     Generate a response from the already-loaded LLaMA model.
-    Keeps formatting simple, trims spaces, and avoids model echo.
     """
     try:
         formatted_prompt = f"""[INST] {prompt} [/INST]"""
         output = llm(
             formatted_prompt,
-            max_tokens=256,
-            stop=["</s>"],
+            max_tokens=300,
+            temperature=0.7,       # balance between creative and focused
+            top_p=0.9,             # nucleus sampling
+            top_k=40,              # restrict token pool
+            repetition_penalty=1.1,   # discourage repetition
+            stop=["</s>"], 
             echo=False
         )
         return output["choices"][0]["text"].strip()
@@ -184,27 +187,23 @@ def root():
 # Skill Gap Endpoint
 @app.post("/skillgap")
 async def skill_gap(req: SkillGapRequest):
-    prompt = (
-    f"You are a career coach.\n"
-    f"The user is targeting the role of {req.role}.\n"
-    f"They have these skills: {', '.join(req.known_skills)}.\n"
-    f"They are missing these skills: {', '.join(req.missing_skills)}.\n"
-    
-    "Present your response in the following structure:\n"
-    "• Target Role: <role>\n"
-    "• Known Skills:\n"
-    "   - <skill 1>\n"
-    "   - <skill 2>\n"
-    "• Missing Skills:\n"
-    "   - <skill 1>\n"
-    "   - <skill 2>\n"
-    "• Why the Missing Skills Matter:\n"
-    "   - Explain clearly and encouragingly why each missing skill is important for succeeding in the target role, "
-    "how it complements their known skills, and how it impacts their career growth.\n\n"
-    
-    "Use a friendly, encouraging tone while keeping the bullet point structure exactly as shown above. "
-    "Do not list resources."
-    )
+    prompt = f"""
+    You are a career coach.
+    Target role: {req.role}
+    Known skills: {', '.join(req.known_skills)}
+    Missing skills: {', '.join(req.missing_skills)}
+
+    Respond in this exact structure:
+    • Target Role: <role>
+    • Known Skills:
+    - <skill>
+    • Missing Skills:
+    - <skill>
+    • Why the Missing Skills Matter:
+    - One short, encouraging sentence per missing skill.
+
+    Tone: supportive, concise, and clear. Do not list resources.
+    """
     response = generate_response(prompt)
     return {"message": response}
 
