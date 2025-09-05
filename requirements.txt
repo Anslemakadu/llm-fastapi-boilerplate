@@ -1,9 +1,15 @@
-# ElevatAI LLM Server Requirements
-llama-cpp-python==0.3.0
-fastapi==0.115.0
-uvicorn[standard]==0.30.6
-huggingface_hub==0.24.6
-pydantic==2.8.2 
-python-dotenv==1.0.1
-python-multipart==0.0.9
-jsonschema==4.23.0 
+# # ElevatAI LLM Server Requirements
+# llama-cpp-python==0.3.0
+# fastapi==0.115.0
+# uvicorn[standard]==0.30.6
+# huggingface_hub==0.24.6
+# pydantic==2.8.2 
+# python-dotenv==1.0.1
+# python-multipart==0.0.9
+# jsonschema==4.23.0 
+
+fastapi
+uvicorn
+pydantic
+llama-cpp-python==0.2.57
+huggingface_hub
