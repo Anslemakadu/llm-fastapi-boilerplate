@@ -1,4 +1,6 @@
 build-essential
+gcc
+g++
 cmake
 ninja-build
 git
