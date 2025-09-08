@@ -6,7 +6,8 @@ uvicorn[standard]==0.29.0
 pydantic==1.10.14
 
 # LLaMA inference (C++ backend)
-llama-cpp-python==0.2.90 --extra-index-url https://abetlen.github.io/llama-cpp-python/whl/avx2
+--extra-index-url https://abetlen.github.io/llama-cpp-python/whl/avx2
+llama-cpp-python==0.2.90
 
 # Hugging Face Hub utilities
 huggingface_hub==0.23.2
