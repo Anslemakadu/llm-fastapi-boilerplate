@@ -44,19 +44,18 @@ This boilerplate provides a production-ready API for serving Large Language Mode
 ### Local Development
 
 ```bash
-git clone https://github.com/yourusername/llm-fastapi-boilerplate.git
+git clone https://github.com/Anslemakadu/llm-fastapi-boilerplate
 cd llm-fastapi-boilerplate
 pip install -r requirements.txt
-uvicorn app.main:app --reload --port 8000
+uvicorn app.main:app --reload --host 0.0.0.0 --port 7860
 ```
 
-API documentation available at: http://localhost:8000/docs
-
+API documentation available at: http://localhost:7860/docs
 ### Docker Deployment
 
 ```bash
 docker build -t llm-fastapi-boilerplate .
-docker run -p 8000:8000 llm-fastapi-boilerplate
+docker run -p 7860:7860 llm-fastapi-boilerplate
 ```
 
 ## 🔗 API Endpoints
@@ -81,7 +80,7 @@ docker run -p 8000:8000 llm-fastapi-boilerplate
 ## 📝 Example Usage
 
 ```bash
-curl -X POST "https://anslem19/llm-fastapi-boilerplate/chat" \
+curl -X POST "https://anslem19-llm-fastapi-boilerplate.hf.space/chat" \
 -H "Content-Type: application/json" \
 -d '{
   "session_id": "demo",
