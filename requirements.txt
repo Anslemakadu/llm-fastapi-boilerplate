@@ -1,15 +1,12 @@
-# # ElevatAI LLM Server Requirements
-# llama-cpp-python==0.3.0
-# fastapi==0.115.0
-# uvicorn[standard]==0.30.6
-# huggingface_hub==0.24.6
-# pydantic==2.8.2 
-# python-dotenv==1.0.1
-# python-multipart==0.0.9
-# jsonschema==4.23.0 
+# Web framework
+fastapi==0.110.0
+uvicorn[standard]==0.29.0
 
-fastapi
-uvicorn
-pydantic
+# Data validation
+pydantic==1.10.14
+
+# LLaMA inference (C++ backend)
 llama-cpp-python==0.2.57
-huggingface_hub
+
+# Hugging Face Hub utilities
+huggingface_hub==0.23.2
