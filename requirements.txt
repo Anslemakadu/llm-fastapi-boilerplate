@@ -1,13 +1,13 @@
+# LLaMA inference (C++ backend)
+--extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cpu
+llama-cpp-python==0.2.90
+
 # Web framework
 fastapi==0.110.0
 uvicorn[standard]==0.29.0
 
 # Data validation
 pydantic==1.10.14
-
-# LLaMA inference (C++ backend)
---extra-index-url https://abetlen.github.io/llama-cpp-python/whl/avx2
-llama-cpp-python==0.2.90
 
 # Hugging Face Hub utilities
 huggingface_hub==0.23.2
