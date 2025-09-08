@@ -12,6 +12,7 @@ Author: Anslem Akadu (Open Source Release)
 import time
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import RedirectResponse
 
 from app.schemas import (
     GenerateRequest,
@@ -44,6 +45,11 @@ app.add_middleware(
 # ------------------------------
 # Routes
 # ------------------------------
+
+@app.get("/", include_in_schema=False)
+async def root():
+    # Redirect root (/) to the built-in Swagger docs
+    return RedirectResponse(url="/docs")
 
 @app.get("/health")
 def health():
