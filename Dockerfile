@@ -15,8 +15,9 @@ ENV HOME=/tmp \
     TRANSFORMERS_CACHE=/tmp/hf_cache \
     XDG_CACHE_HOME=/tmp/xdg_cache
 
-# Create cache dirs
-RUN mkdir -p /tmp/hf_home /tmp/hf_cache /tmp/xdg_cache
+# Create cache dirs and fix permissions
+RUN mkdir -p /tmp/hf_home /tmp/hf_cache /tmp/xdg_cache && \
+    chmod -R 777 /tmp/hf_home /tmp/hf_cache /tmp/xdg_cache
 
 # Set working directory
 WORKDIR /code
